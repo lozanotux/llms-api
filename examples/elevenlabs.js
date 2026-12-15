@@ -1,0 +1,24 @@
+import "dotenv/config";
+import { ElevenLabsClient, play } from "@elevenlabs/elevenlabs-js";
+import { Readable } from "stream";
+
+const elevenlabs = new ElevenLabsClient();
+const audio = await elevenlabs.textToSpeech.convert('JBFqnCBsd6RMkjVDRZzb', {
+    text: 'Hola... soy Juan Lozano... y soy de Argentina',
+    modelId: 'eleven_multilingual_v2',
+    outputFormat: 'mp3_44100_128',
+});
+
+const reader = audio.getReader();
+const stream = new Readable({
+    async read() {
+        const { done, value } = await reader.read();
+        if (done) {
+            this.push(null);
+        } else {
+            this.push(value);
+        }
+    },
+});
+
+await play(stream);
